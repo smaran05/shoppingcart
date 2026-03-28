@@ -10,13 +10,14 @@ const mongoose = require('mongoose');
 
 const connectDB = require('./config/database');
 const sessionMiddleware = require('./middleware/session');
-const clickstreamTracker = require('./middleware/clickstreamTracker');
+const clickstreamTracker = require('./middleware/enhanced-clickstream-tracker');
 
 // Import routes
 const productsRouter = require('./routes/products');
 const cartRouter = require('./routes/cart');
 const ordersRouter = require('./routes/orders');
 const analyticsRouter = require('./routes/analytics');
+const advancedAnalyticsRouter = require('./routes/advanced-analytics');
 
 // Initialize Express app
 const app = express();
@@ -90,6 +91,7 @@ app.use('/api/products', productsRouter);
 app.use('/api/cart', cartRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/analytics', analyticsRouter);
+app.use('/api/analytics/advanced', advancedAnalyticsRouter);
 
 // Socket.IO connection handling
 io.on('connection', (socket) => {
@@ -181,6 +183,11 @@ app.get('/cart', (req, res) => {
 // Serve analytics dashboard
 app.get('/analytics', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'analytics.html'));
+});
+
+// Serve advanced analytics dashboard
+app.get('/advanced-analytics', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'advanced-analytics.html'));
 });
 
 // Error handling middleware
