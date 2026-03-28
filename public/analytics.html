@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Shopping Analytics Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>
+                ShopAnalytics Pro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            Cart <span class="badge bg-danger" id="cart-count">0</span>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/analytics">
+                            <i class="fas fa-chart-line"></i> Analytics
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <section class="py-3 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="fas fa-chart-line me-3"></i>Analytics Dashboard</h1>
+                    <p class="text-muted mb-0">Real-time user behavior analysis and insights</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <span class="live-indicator"></span>
+                        <span class="text-success fw-bold">Live Data</span>
+                        <button class="btn btn-outline-primary ms-3" onclick="refreshData()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Real-time Metrics -->
+    <section class="py-4">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card analytics-card text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 id="active-users">0</h3>
+                                    <p>Active Users</p>
+                                </div>
+                                <i class="fas fa-users fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card analytics-card text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 id="page-views">0</h3>
+                                    <p>Page Views</p>
+                                </div>
+                                <i class="fas fa-eye fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card analytics-card text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 id="conversion-rate">0%</h3>
+                                    <p>Conversion Rate</p>
+                                </div>
+                                <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card analytics-card text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 id="avg-session">0s</h3>
+                                    <p>Avg Session</p>
+                                </div>
+                                <i class="fas fa-clock fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Conversion Funnel</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="funnelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Top Pages</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="pagesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Feed and Heatmap -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Recent Activity</h5>
+                        </div>
+                        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                            <div id="activity-feed">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading activities...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">User Engagement Trends</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="engagementChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Analytics Tabs -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <ul class="nav nav-tabs card-header-tabs" id="analyticsTabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="navigation-tab" data-bs-toggle="tab" href="#navigation" role="tab">
+                                        Navigation Patterns
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="engagement-tab" data-bs-toggle="tab" href="#engagement" role="tab">
+                                        User Engagement
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="heatmap-tab" data-bs-toggle="tab" href="#heatmap" role="tab">
+                                        Click Heatmap
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <div class="tab-content" id="analyticsTabContent">
+                                <!-- Navigation Patterns Tab -->
+                                <div class="tab-pane fade show active" id="navigation" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Common User Journeys</h6>
+                                            <div id="user-journeys" class="mb-4">
+                                                <div class="text-center text-muted">
+                                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading journeys...
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Page Flow Visualization</h6>
+                                            <canvas id="flowChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- User Engagement Tab -->
+                                <div class="tab-pane fade" id="engagement" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Session Duration Distribution</h6>
+                                            <canvas id="sessionChart"></canvas>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Most Active Users</h6>
+                                            <div id="active-users-list" class="mb-4">
+                                                <div class="text-center text-muted">
+                                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading users...
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Click Heatmap Tab -->
+                                <div class="tab-pane fade" id="heatmap" role="tabpanel">
+                                    <div class="heatmap-container" id="click-heatmap">
+                                        <div class="text-center text-muted">
+                                            <i class="fas fa-mouse-pointer fa-2x mb-3"></i>
+                                            <p>Click heatmap visualization</p>
+                                            <small>Real-time click data will appear here</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="/js/realtime-dashboard.js"></script>
+</body>
+</html>
